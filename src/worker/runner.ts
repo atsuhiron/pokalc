@@ -4,7 +4,7 @@
 import { NUM_CATS } from '../core/categories';
 import type { CardType } from '../core/deck';
 import { type ExactTask, makeExactTasks, spaceSize } from '../core/exact';
-import type { FromWorker, ToWorker } from './protocol';
+import type { Engine, FromWorker, ToWorker } from './protocol';
 
 export type Method = 'exact' | 'montecarlo';
 
@@ -20,6 +20,8 @@ export interface CalcResult {
   totalCombos: number;
   elapsedMs: number;
   threads: number;
+  /** 計算に使ったエンジン (古い保存データには無い) */
+  engine?: Engine;
 }
 
 export interface RunningCalc {
@@ -67,6 +69,11 @@ export function startCalculation(opts: {
       return;
     }
     const counts = new Float64Array(NUM_CATS);
+    // 1 つでも JS 版で計算したワーカーがあれば js とする
+    let engine: Engine | undefined;
+    const noteEngine = (e: Engine) => {
+      if (engine !== 'js') engine = e;
+    };
     const finish = (denominator: number, threads: number) => {
       cleanup();
       resolve({
@@ -78,6 +85,7 @@ export function startCalculation(opts: {
         totalCombos: size.total,
         elapsedMs: performance.now() - t0,
         threads,
+        engine,
       });
     };
     const fail = (message: string) => {
@@ -117,6 +125,7 @@ export function startCalculation(opts: {
             doneLeaves += msg.leaves;
             onProgress(Math.min(1, doneLeaves / size.leaves));
           } else if (msg.kind === 'tasks-done') {
+            noteEngine(msg.engine);
             for (let c = 0; c < NUM_CATS; c++) counts[c] += msg.counts[c];
             busy--;
             dispatch(w);
@@ -148,6 +157,7 @@ export function startCalculation(opts: {
         w.onmessage = (e: MessageEvent<FromWorker>) => {
           const msg = e.data;
           if (msg.kind === 'mc-done') {
+            noteEngine(msg.engine);
             for (let c = 0; c < NUM_CATS; c++) counts[c] += msg.counts[c];
             done += msg.samples;
             onProgress(done / target);

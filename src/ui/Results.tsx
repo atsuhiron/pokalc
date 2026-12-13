@@ -59,7 +59,7 @@ export function Results({ result, stale, saveState, savedCount, onSave }: Props)
       <p className="muted small">
         デッキ {fmtInt(result.deckSize)} 枚から {result.handSize} 枚を引いた場合
         {isMc ? ` ／ ${fmtInt(denominator)} 回試行` : ` ／ 全 ${fmtInt(denominator)} 通り`} ／ {fmtMs(result.elapsedMs)}（
-        {result.threads} スレッド）
+        {result.threads} スレッド{result.engine === 'wasm' ? '・wasm' : result.engine === 'js' ? '・JS' : ''}）
       </p>
 
       <div className="chart-head">

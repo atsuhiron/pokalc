@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:wasm": "cargo build --release --target wasm32-unknown-unknown --manifest-path engine-rs/Cargo.toml && node -e \"require('fs').copyFileSync('engine-rs/target/wasm32-unknown-unknown/release/pokalc_engine.wasm','src/core/engine.wasm')\""
   },
   "dependencies": {
     "react": "^19.3.1",

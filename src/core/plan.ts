@@ -1,13 +1,14 @@
 /**
  * 計算方法の自動選択のための所要時間見積もり。
- * 係数は Chromium (V8) + Web Worker での実測値をもとにした概算。
+ * 係数は Chromium + Web Worker で wasm エンジンを使ったときの実測値をもとにした概算
+ * (wasm が使えず TS 版で計算する場合は 2〜5 倍ほど遅くなる)。
  */
 import type { SpaceSize } from './exact';
 
 /** 1 スレッド・1 ミリ秒あたりに判定できる手の数 */
-const CONCRETE_PER_MS = 25_000;
-const RANGE_PER_MS = 1_700;
-const MC_PER_MS = 4_000;
+const CONCRETE_PER_MS = 56_000;
+const RANGE_PER_MS = 6_500;
+const MC_PER_MS = 8_000;
 /** 並列化の効率 */
 const PARALLEL_EFFICIENCY = 0.7;
 /** ワーカー起動などの固定コスト */
